@@ -1,0 +1,127 @@
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" width="1200" height="740" viewBox="0 0 1200 740">
+  <defs>
+    <pattern id="paper" width="23" height="17" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="5" r="0.8" fill="#767d57" opacity=".24"/>
+      <circle cx="16" cy="12" r="0.6" fill="#767d57" opacity=".18"/>
+    </pattern>
+    <g id="tree">
+      <path d="M-3 7 Q18 4 25 17 Q17 31 -4 23Z" fill="#637854" opacity=".21"/>
+      <path d="M-5-21Q5-26 12-16Q23-17 25-5Q30 3 21 12Q16 24 3 22Q-9 27-15 16Q-27 13-25 1Q-29-13-17-16Q-14-23-5-21Z" fill="#71895f" stroke="#526e49" stroke-width="1.8"/>
+      <path d="M-4-16Q6-20 13-11Q21-6 16 3Q13 13 4 12Q-7 18-14 8Q-21 3-16-6Q-13-16-4-16Z" fill="#8da471"/>
+      <path d="m-10 1 8-5 7 2 7-5M-2-4l1-6M5-2l2 7" fill="none" stroke="#586f4f" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+    <g id="fir">
+      <path d="M-4 9 24 13 30 24 3 24Z" fill="#415944" opacity=".24"/>
+      <path d="M-2-23 4-16 11-18 12-9 20-5 17 1 23 9 15 13 11 20 3 16-4 23-10 17-19 16-17 9-24 4-17-2-20-10-11-12-10-20Z" fill="#486b52" stroke="#35583f" stroke-width="1.7"/>
+      <path d="m-2-14 4 6 7-1-3 6 8 4-7 3 1 7-7-4-7 5 1-8-8-3 8-5-1-6Z" fill="#6a8660"/>
+      <circle r="2.6" fill="#395840"/>
+    </g>
+    <g id="boulder">
+      <path d="M-10-3-4-9 7-8 12-1 8 6-7 8-13 3Z" fill="#a89471" stroke="#77684e" stroke-width="1.3"/>
+      <path d="m-9-3 7-4 8 1 4 4-6 3-10 1Z" fill="#c4b08a"/>
+    </g>
+    <g id="sprig" fill="none" stroke="#758157" stroke-width="1.45" stroke-linecap="round">
+      <path d="M-4 0-6-4M0 1V-6M4 0l3-5"/>
+    </g>
+  </defs>
+  <rect width="1200" height="740" fill="#e2e7cc"/>
+  <g id="terrain">
+    <path d="M0 0h1200v174c-74-11-127-49-198-30L817 197l-207-66L394 153 212 104 0 138z" fill="#cbd5b1"/>
+    <path d="M62 434Q87 356 151 281Q211 215 300 188Q376 159 483 156L759 111Q836 103 930 86Q1023 66 1094 89Q1143 106 1160 171L1171 285Q1179 377 1130 445Q1092 493 1022 515L753 568Q612 598 461 581Q314 568 181 527Q100 501 62 434Z" fill="#d1dabc" stroke="#7c8868" stroke-width="3" stroke-dasharray="11 10"/>
+    <path d="M702 148q119-33 234-31l141-9 56 64-20 43-116-35-96 26-133 34-88-7z" fill="#d7dfc1"/>
+    <path d="M252 208q98-50 216-53l127 23 60 59-167 17-90-30-126 34z" fill="#d8dfc2"/>
+    <path d="M744 284q64-15 126 24l-31 70 31 55-76 64-107-4-43-68 45-59z" fill="#dbe1c3" opacity=".76"/>
+    <path d="M0 338l85-32-19 46-12 83 59 70L0 544z" fill="#d2dabb"/>
+    <path d="M565 567q166-16 319-2l316-36v211H391z" fill="#d5d2b9"/>
+    <path d="M601 649h599M578 684h622M549 717h651" fill="none" stroke="#e7e2c7" stroke-width="3"/>
+    <rect width="1200" height="740" fill="url(#paper)"/>
+  </g>
+  <g id="paths" fill="none">
+    <path d="M-35 666q142 47 255-43l79-54q50-30 116-18 133 39 228 41 184 6 588-103" stroke="#ab9f81" stroke-width="72"/>
+    <path d="M-35 666q142 47 255-43l79-54q50-30 116-18 133 39 228 41 184 6 588-103" stroke="#f2e8cf" stroke-width="61"/>
+    <path d="M-35 666q142 47 255-43l79-54q50-30 116-18 133 39 228 41 184 6 588-103" stroke="#faf0d9" stroke-width="40"/>
+  </g>
+  <g id="collection-01">
+    <path d="M211 421q-1-70 51-133 99-62 222-25l67 55-18 85-54 87-99 2-84 45-57-26z" fill="#bbc99e" stroke="#83926b" stroke-width="2"/>
+    <path d="M273 454q65-30 119-41 109-21 147 32l-36 45q-66 45-141 53l-56-5-43-18-7-36z" fill="#bf9b79" stroke="#967c5d" stroke-width="3"/>
+    <path d="m302 465 38-18 21 8-4 19-35 17zm63-16 38-15 21 9-13 24-40 3zm70-18 30-4 28 9-12 21-34 8zm58 31 22-18 15 3-20 19zm-119 20 32-5-10 15-34 15z" fill="#dab89b" stroke="#9f8063" stroke-width="2"/>
+    <use xlink:href="#fir" transform="translate(284 338) scale(1.9)"/>
+    <use xlink:href="#fir" transform="translate(347 309) scale(2.05)"/>
+    <use xlink:href="#fir" transform="translate(411 324) scale(1.73)"/>
+    <use xlink:href="#fir" transform="translate(468 351) scale(1.62)"/>
+    <use xlink:href="#fir" transform="translate(380 371) scale(1.75)"/>
+    <use xlink:href="#fir" transform="translate(289 398) scale(1.38)"/>
+    <use xlink:href="#boulder" transform="translate(335 474) rotate(-18) scale(1.3)"/>
+    <use xlink:href="#boulder" transform="translate(369 444) rotate(24) scale(1.12)"/>
+    <use xlink:href="#boulder" transform="translate(495 454) rotate(-12) scale(1.3)"/>
+    <use xlink:href="#boulder" transform="translate(524 427) rotate(26) scale(1.02)"/>
+    <ellipse cx="454" cy="477" rx="35" ry="18" fill="#947653"/>
+    <ellipse cx="454" cy="470" rx="35" ry="18" fill="#ddc69e" stroke="#92785b" stroke-width="2"/>
+    <ellipse cx="454" cy="472" rx="6" ry="4" fill="#796449"/>
+  </g>
+  <g id="collection-02">
+    <path d="M867 457q-39-38-29-83 7-30 41-64 37-44 51-81 55-43 117-12l34 45q24 45 3 104l-56 69-63 45-62 4z" fill="#c4cd9d" stroke="#87956b" stroke-width="3" stroke-dasharray="8 6"/>
+    <path d="M866 429q30-28 42-69 45-38 50-77l48-35 50 25-5 55-10 65-57 57-70 16z" fill="#ccb78e"/>
+    <use xlink:href="#boulder" transform="translate(888 441) rotate(20) scale(1.45)"/>
+    <use xlink:href="#boulder" transform="translate(928 432) rotate(-14) scale(1.67)"/>
+    <use xlink:href="#boulder" transform="translate(947 399) rotate(30) scale(1.00)"/>
+    <use xlink:href="#boulder" transform="translate(967 358) rotate(-9) scale(2.05)"/>
+    <use xlink:href="#boulder" transform="translate(998 320) rotate(22) scale(.89)"/>
+    <use xlink:href="#boulder" transform="translate(1017 274) rotate(-17) scale(2.15)"/>
+    <use xlink:href="#boulder" transform="translate(1012 386) rotate(10) scale(.88)"/>
+    <use xlink:href="#sprig" transform="translate(876 405) scale(1.4)"/>
+    <use xlink:href="#sprig" transform="translate(929 461) scale(1.3)"/>
+    <use xlink:href="#sprig" transform="translate(983 407) scale(1.6)"/>
+    <use xlink:href="#sprig" transform="translate(1048 344) scale(1.65)"/>
+    <use xlink:href="#sprig" transform="translate(969 270) scale(1.8)"/>
+  </g>
+  <g id="collection-03">
+    <path d="M555 294q11-47 58-68 73-30 132-3 32 15 27 43-11 39-64 56-78 25-131 2-23-10-22-30z" fill="#bccb9e" stroke="#87956b" stroke-width="2"/>
+    <path d="M572 293q57-57 125-60 42 0 57 25-21 39-69 51-63 18-104-3z" fill="#ceb98f" stroke="#917f60" stroke-width="2"/>
+    <use xlink:href="#boulder" transform="translate(608 278) rotate(-13) scale(1.12)"/>
+    <use xlink:href="#boulder" transform="translate(637 252) rotate(10) scale(.77)"/>
+    <use xlink:href="#boulder" transform="translate(698 251) rotate(12) scale(1.48 .94)"/>
+    <use xlink:href="#boulder" transform="translate(724 272) rotate(-20) scale(1.12)"/>
+    <use xlink:href="#boulder" transform="translate(704 296) rotate(-13) scale(.72)"/>
+    <use xlink:href="#sprig" transform="translate(615 312) scale(1.4)"/>
+    <use xlink:href="#sprig" transform="translate(680 228) scale(1.1)"/>
+  </g>
+  <g id="collection-04">
+    <path d="M330 237q-11-32 22-55 37-30 93-33 61-4 74 27 20 39-42 74-46 24-103 16-36-4-44-29z" fill="#bccb9e" stroke="#87956b" stroke-width="2"/>
+    <path d="M351 227q8-37 67-55 63-16 83 8 15 24-23 48-57 33-103 18z" fill="#cbb58b" stroke="#917f60" stroke-width="2"/>
+    <use xlink:href="#boulder" transform="translate(371 215) rotate(-12) scale(1.07)"/>
+    <use xlink:href="#boulder" transform="translate(407 184) rotate(9) scale(.97)"/>
+    <use xlink:href="#boulder" transform="translate(468 180) rotate(-8) scale(1.3)"/>
+    <use xlink:href="#boulder" transform="translate(480 210) rotate(15) scale(.86)"/>
+    <use xlink:href="#boulder" transform="translate(406 231) rotate(-22) scale(1.16 .73)"/>
+    <use xlink:href="#sprig" transform="translate(390 239) scale(1.35)"/>
+  </g>
+  <g id="collection-05">
+    <path d="M111 333q-6-41 29-67 40-32 98-32 38-3 47 22 10 28-23 69-28 36-84 46-59 8-67-38z" fill="#b9c99c" stroke="#86946a" stroke-width="2"/>
+    <path d="M135 335q-1-37 39-66 58-34 85-17 22 13-4 52-31 41-73 47-34 6-47-16z" fill="#c9b499" stroke="#917f60" stroke-width="2"/>
+    <use xlink:href="#boulder" transform="translate(146 329) rotate(22) scale(1.11)"/>
+    <use xlink:href="#boulder" transform="translate(163 290) rotate(-11) scale(.98)"/>
+    <use xlink:href="#boulder" transform="translate(218 269) rotate(9) scale(1.47)"/>
+    <use xlink:href="#boulder" transform="translate(235 299) rotate(-24) scale(1.2)"/>
+    <use xlink:href="#boulder" transform="translate(215 331) rotate(23) scale(.76)"/>
+    <use xlink:href="#sprig" transform="translate(164 344) scale(1.1)"/>
+  </g>
+  <g id="trees-and-orientation">
+    <use xlink:href="#tree" transform="translate(99 390) scale(1.45)"/>
+    <use xlink:href="#tree" transform="translate(139 428) scale(1.12)"/>
+    <use xlink:href="#tree" transform="translate(89 504) scale(.93)"/>
+    <use xlink:href="#tree" transform="translate(200 392) scale(1.03)"/>
+    <use xlink:href="#tree" transform="translate(531 183) scale(.84)"/>
+    <use xlink:href="#tree" transform="translate(794 189) scale(1.15)"/>
+    <use xlink:href="#tree" transform="translate(834 288) scale(.87)"/>
+    <use xlink:href="#tree" transform="translate(1093 190) scale(1.38)"/>
+    <use xlink:href="#tree" transform="translate(1122 311) scale(1.19)"/>
+    <use xlink:href="#sprig" transform="translate(75 397) scale(1.3)"/>
+    <use xlink:href="#sprig" transform="translate(208 489) scale(1.5)"/>
+    <use xlink:href="#sprig" transform="translate(628 385) scale(1.5)"/>
+    <use xlink:href="#sprig" transform="translate(746 426) scale(1.7)"/>
+    <use xlink:href="#sprig" transform="translate(1101 451) scale(1.3)"/>
+  </g>
+  <!-- Будущие объекты. Координаты отсчитываются от верхнего левого угла всего плана. -->
+  <g id="additional-exhibits"/>
+</svg>

@@ -1,0 +1,32 @@
+[
+  {
+    "collectionId": "collection_01",
+    "label": "У жернова",
+    "x": 0.237,
+    "y": 0.693
+  },
+  {
+    "collectionId": "collection_02",
+    "label": "Правая площадка",
+    "x": 0.835,
+    "y": 0.435
+  },
+  {
+    "collectionId": "collection_03",
+    "label": "За жерновом",
+    "x": 0.552,
+    "y": 0.374
+  },
+  {
+    "collectionId": "collection_04",
+    "label": "За хвойными",
+    "x": 0.363,
+    "y": 0.266
+  },
+  {
+    "collectionId": "collection_05",
+    "label": "Левая площадка",
+    "x": 0.157,
+    "y": 0.428
+  }
+]
