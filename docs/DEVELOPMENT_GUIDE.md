@@ -111,11 +111,11 @@ git push -u origin add-stone
 
 Для первого деплоя ответственный подключает репозиторий института как `origin`, выбирает **Settings → Pages → Build and deployment → Source → GitHub Actions** и отправляет `main`. Workflow запускается при push в `main` или вручную из **Actions → Publish to GitHub Pages**. Он читает базовый путь из Pages, устанавливает Flutter, запускает анализ и тесты и передаёт `build/web` в официальный Pages deploy. После успешного прогона откройте адрес из окружения `github-pages` и проверьте схему, переключение коллекций, фотографии и звук. [Документация GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
-После проверки рабочего HTTPS-адреса подставьте его в команды ниже. QR-файлы появятся в `docs/`. Откройте QR сканером и сравните распознанный адрес с размещённым в README. При смене адреса обновите README и перегенерируйте PNG и SVG.
+После проверки рабочего HTTPS-адреса подставьте его в команды ниже. В `docs/` появятся QR-код в PNG и SVG и лист для печати `qr-print-a4.pdf`. Для генерации только PNG и SVG уберите `--print-pdf`. Откройте QR сканером и сравните распознанный адрес с размещённым в README. При смене адреса обновите README и перегенерируйте файлы.
 
 ```sh
-python -m pip install "qrcode[pil]"
-python scripts/generate_qr.py URL_САЙТА
+python -m pip install "qrcode[pil]" reportlab
+python scripts/generate_qr.py URL_САЙТА --print-pdf
 ```
 
 ## Проверка перед передачей
