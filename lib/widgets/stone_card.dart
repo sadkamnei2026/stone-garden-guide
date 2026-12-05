@@ -176,6 +176,10 @@ class _StoneCardState extends State<StoneCard> {
                           stone.soundTitle ?? 'Звуковой образ',
                           style: theme.textTheme.titleMedium,
                         ),
+                        if (stone.soundNote case final note?) ...[
+                          const SizedBox(height: 4),
+                          Text(note, style: theme.textTheme.bodyMedium),
+                        ],
                         const SizedBox(height: 8),
                         FilledButton.icon(
                           key: const ValueKey('audio-toggle'),

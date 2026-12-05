@@ -14,6 +14,7 @@ class Stone {
     this.image,
     this.audio,
     this.soundTitle,
+    this.soundNote,
     this.catalogPage,
     this.locationApproximate = true,
   });
@@ -28,6 +29,7 @@ class Stone {
   final String? image;
   final String? audio;
   final String? soundTitle;
+  final String? soundNote;
   final String? catalogPage;
   final bool locationApproximate;
 
@@ -68,6 +70,7 @@ class Stone {
       image: _optionalText(entry, 'image'),
       audio: _optionalText(entry, 'audio'),
       soundTitle: _optionalText(entry, 'soundTitle'),
+      soundNote: _optionalText(entry, 'soundNote'),
       catalogPage: _optionalText(entry, 'catalogPage'),
       locationApproximate: entry['x'] == null || (approximate as bool? ?? true),
     );

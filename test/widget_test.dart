@@ -48,8 +48,8 @@ void main() {
       expect(ids, hasLength(stones.length));
       expect(sounds.toSet(), hasLength(sounds.length));
       expect(
-        sounds,
-        containsAll(recipes.keys.map((name) => 'assets/audio/$name.wav')),
+        sounds.toSet(),
+        recipes.keys.map((name) => 'assets/audio/$name.wav').toSet(),
       );
       expect(collections, containsAll(zones.map((zone) => zone.collectionId)));
       expect(zones.map((zone) => zone.collectionId), [
@@ -64,9 +64,12 @@ void main() {
       for (final stone in stones) {
         expect(stone.description.toLowerCase(), isNot(contains('каталог')));
         expect(stone.description.toLowerCase(), isNot(contains('не указана')));
+        if (stone.audio != null) {
+          expect(stone.soundTitle, isNotEmpty);
+          expect(stone.soundNote, isNotEmpty);
+        }
         if (featured.contains(stone.id)) {
           expect(stone.catalogPage, isNotEmpty);
-          expect(stone.soundTitle, isNotEmpty);
           expect(stone.image, isNotNull);
           expect(stone.audio, isNotNull);
         }
@@ -118,7 +121,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(StoneCard),
-        matching: find.text('Колосья и жернов'),
+        matching: find.text('Зерно между жерновами'),
       ),
       findsOneWidget,
     );
@@ -147,10 +150,11 @@ void main() {
     expect(
       find.descendant(
         of: find.byType(StoneCard),
-        matching: find.text('Океанский прибой'),
+        matching: find.text('Прибой и пузырьки'),
       ),
       findsOneWidget,
     );
+    expect(find.textContaining('жили одиночные кораллы'), findsOneWidget);
     expect(find.byKey(const ValueKey('audio-toggle')), findsOneWidget);
     expect(find.textContaining('Каталог, с.'), findsNothing);
     expect(find.textContaining('Точное расположение'), findsNothing);
