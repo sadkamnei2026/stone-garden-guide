@@ -87,7 +87,7 @@ void main() {
   test('Пропущенные координаты допустимы, неполная пара отклоняется', () {
     final entries = jsonDecode(catalog) as List;
     expect(
-      Stone.parse(catalog).firstWhere((stone) => stone.id == 'coral-slab').x,
+      Stone.parse(catalog).firstWhere((stone) => stone.id == 'septarian-43').x,
       isNull,
     );
     expect(
@@ -100,10 +100,10 @@ void main() {
     expect(() => Stone.parse(jsonEncode(entries)), throwsFormatException);
   });
 
-  testWidgets('Площадка открывает коллекцию, карточки доступны и без маркера', (
+  testWidgets('Карта приближает площадки и открывает карточки по точкам', (
     tester,
   ) async {
-    tester.view.physicalSize = const Size(360, 670);
+    tester.view.physicalSize = const Size(360, 700);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
@@ -115,50 +115,139 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('map-millstone')));
+    final overview = find.byKey(const ValueKey('map-reset'));
+    final millstone = find.byKey(const ValueKey('map-millstone'));
+    final viewer = find.byType(InteractiveViewer);
+    final add = find.byTooltip('Приблизить карту');
+    final camera = tester
+        .widget<InteractiveViewer>(viewer)
+        .transformationController!;
+    await tester.ensureVisible(add);
+    await tester.tap(add);
     await tester.pumpAndSettle();
-    expect(find.byType(StoneCard), findsOneWidget);
+    expect(camera.value.getMaxScaleOnAxis(), greaterThan(1));
+    await tester.tap(overview);
+    await tester.pumpAndSettle();
+    expect(camera.value.getMaxScaleOnAxis(), 1);
+
+    await tester.ensureVisible(viewer);
+    final center = tester.getCenter(viewer);
+    final first = await tester.startGesture(center - const Offset(30, 0));
+    final second = await tester.startGesture(center + const Offset(30, 0));
+    for (var step = 0; step < 6; step++) {
+      await first.moveBy(const Offset(-10, 0));
+      await second.moveBy(const Offset(10, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await first.up();
+    await second.up();
+    await tester.pumpAndSettle();
+    expect(camera.value.getMaxScaleOnAxis(), greaterThan(1));
+    final previous = camera.value.getTranslation().x;
+    final drag = await tester.startGesture(center);
+    for (var step = 0; step < 6; step++) {
+      await drag.moveBy(const Offset(10, 0));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await drag.up();
+    await tester.pumpAndSettle();
+    expect(camera.value.getTranslation().x, greaterThan(previous));
+    final previousY = camera.value.getTranslation().y;
+    final verticalDrag = await tester.startGesture(center);
+    for (var step = 0; step < 6; step++) {
+      await verticalDrag.moveBy(const Offset(0, 10));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await verticalDrag.up();
+    await tester.pumpAndSettle();
+    expect(camera.value.getTranslation().y, greaterThan(previousY));
+    await tester.ensureVisible(overview);
+    await tester.tap(overview);
+    await tester.pumpAndSettle();
+    final page = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    final pageBefore = page.position.pixels;
+    await tester.ensureVisible(viewer);
+    await tester.timedDragFrom(
+      tester.getCenter(viewer),
+      const Offset(0, -72),
+      const Duration(milliseconds: 250),
+    );
+    await tester.pumpAndSettle();
+    expect(page.position.pixels, greaterThan(pageBefore));
+    expect(camera.value.getMaxScaleOnAxis(), 1);
+
+    await tester.ensureVisible(millstone);
+    await tester.tap(millstone);
+    await tester.pumpAndSettle();
+    final card = find.byType(StoneCard);
     expect(
-      find.descendant(
-        of: find.byType(StoneCard),
-        matching: find.text('Зерно между жерновами'),
-      ),
+      find.descendant(of: card, matching: find.text('Зерно между жерновами')),
       findsOneWidget,
     );
     await tester.tap(find.byTooltip('Закрыть карточку'));
     await tester.pumpAndSettle();
 
-    for (final number in ['01', '04', '05', '03', '02']) {
-      final collection = 'collection_$number';
-      final marker = find.byKey(ValueKey('map-zone-$collection'));
+    const examples = {
+      '01': 'millstone-fragment',
+      '02': 'sample-20',
+      '03': 'coral-slab',
+      '04': 'collection-four-stones',
+      '05': 'petrified-wood',
+    };
+    for (final MapEntry(key: number, value: stone) in examples.entries) {
+      final marker = find.byKey(ValueKey('map-zone-collection_$number'));
       await tester.ensureVisible(marker);
       await tester.tap(marker);
       await tester.pumpAndSettle();
-      final chip = find.byKey(ValueKey('catalog-$collection'));
-      expect(tester.widget<ChoiceChip>(chip).selected, isTrue);
+      expect(
+        tester
+            .widget<InteractiveViewer>(viewer)
+            .transformationController!
+            .value
+            .getMaxScaleOnAxis(),
+        greaterThan(2),
+      );
+      expect(marker, findsNothing);
+      final point = find.byKey(ValueKey('map-$stone'));
+      expect(point, findsOneWidget);
+      if (number == '02' || number == '03') {
+        await tester.ensureVisible(point);
+        await tester.tap(point);
+        await tester.pumpAndSettle();
+        expect(tester.widget<StoneCard>(card).stone.id, stone);
+        if (number == '03') {
+          expect(
+            find.descendant(of: card, matching: find.text('Прибой и пузырьки')),
+            findsOneWidget,
+          );
+          expect(find.textContaining('жили одиночные кораллы'), findsOneWidget);
+          expect(find.byKey(const ValueKey('audio-toggle')), findsOneWidget);
+          expect(
+            find.textContaining('художественная интерпретация'),
+            findsNothing,
+          );
+        }
+        await tester.tap(find.byTooltip('Закрыть карточку'));
+        await tester.pumpAndSettle();
+      }
+      if (number == '05') break;
+      await tester.ensureVisible(overview);
+      await tester.tap(overview);
+      await tester.pumpAndSettle();
     }
-    expect(find.byKey(const ValueKey('list-sample-20')), findsOneWidget);
-    final coral = find.byKey(const ValueKey('catalog-collection_03'));
-    await tester.ensureVisible(coral);
-    await tester.tap(coral);
+
+    final expand = find.byTooltip('Полноэкранная карта');
+    await tester.ensureVisible(expand);
+    await tester.tap(expand);
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey('map-coral-slab')), findsNothing);
-    final tile = find.byKey(const ValueKey('list-coral-slab'));
-    await tester.ensureVisible(tile);
-    await tester.tap(tile);
+    expect(find.text('Схема сада'), findsOneWidget);
+    expect(find.byKey(const ValueKey('map-petrified-wood')), findsOneWidget);
+    await tester.tap(find.text('Список экспонатов'));
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(
-        of: find.byType(StoneCard),
-        matching: find.text('Прибой и пузырьки'),
-      ),
-      findsOneWidget,
-    );
-    expect(find.textContaining('жили одиночные кораллы'), findsOneWidget);
-    expect(find.byKey(const ValueKey('audio-toggle')), findsOneWidget);
-    expect(find.textContaining('Каталог, с.'), findsNothing);
-    expect(find.textContaining('Точное расположение'), findsNothing);
-    expect(find.textContaining('художественная интерпретация'), findsNothing);
+    final chip = find.byKey(const ValueKey('catalog-collection_05'));
+    expect(tester.widget<ChoiceChip>(chip).selected, isTrue);
+    expect(find.byKey(const ValueKey('list-petrified-wood')), findsOneWidget);
+    expect(find.text('Схема сада'), findsNothing);
   });
 
   testWidgets('Новая коллекция появляется из JSON', (tester) async {
@@ -180,5 +269,95 @@ void main() {
       find.byKey(const ValueKey('list-temporary-fixture')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('Поиск по каталогу, просмотр фото и переход по коллекции', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      DefaultAssetBundle(
+        bundle: CatalogBundle(catalog),
+        child: const GardenApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final search = find.byKey(const ValueKey('catalog-search'));
+    await tester.ensureVisible(search);
+    await tester.enterText(search, 'габбро которого нет');
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Ничего не найдено. Попробуйте изменить запрос.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(search, 'ГЛАУКОНИТОВЫЙ песчаник');
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('list-glauconitic-sandstone-60')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('list-limestone-tooth-6')), findsNothing);
+
+    await tester.enterText(search, '№ 8');
+    await tester.pumpAndSettle();
+    expect(
+      find.byKey(const ValueKey('list-sandstone-teeth-7-9')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('list-sample-28')), findsNothing);
+
+    await tester.enterText(search, '№20');
+    await tester.pumpAndSettle();
+    final result = find.byKey(const ValueKey('list-sample-20'));
+    expect(find.text('Найдено карточек — 1'), findsOneWidget);
+    await tester.ensureVisible(result);
+    final stone = Stone.parse(catalog)
+        .firstWhere((stone) => stone.id == 'sample-20');
+    await tester.runAsync(
+      () => precacheImage(AssetImage(stone.image!), tester.element(result)),
+    );
+    await tester.tap(result);
+    await tester.pumpAndSettle();
+
+    final card = find.byType(StoneCard);
+    expect(tester.widget<StoneCard>(card).stone.id, 'sample-20');
+    final photo = find.byTooltip('Открыть фото на весь экран');
+    await tester.ensureVisible(photo);
+    await tester.tap(photo);
+    await tester.pumpAndSettle();
+    final viewer = find.byType(InteractiveViewer);
+    final camera = tester
+        .widget<InteractiveViewer>(viewer)
+        .transformationController!;
+    await tester.tap(find.byTooltip('Приблизить фото'));
+    await tester.pumpAndSettle();
+    expect(camera.value.getMaxScaleOnAxis(), greaterThan(1));
+    await tester.tap(find.byTooltip('Закрыть фото'));
+    await tester.pumpAndSettle();
+    expect(tester.widget<StoneCard>(card).stone.id, 'sample-20');
+
+    final previous = find.widgetWithText(TextButton, 'Предыдущий');
+    final next = find.widgetWithText(TextButton, 'Следующий');
+    expect(tester.widget<TextButton>(previous).onPressed, isNull);
+    await tester.tap(next);
+    await tester.pumpAndSettle();
+    expect(tester.widget<StoneCard>(card).stone.id, 'sample-21');
+    await tester.tap(previous);
+    await tester.pumpAndSettle();
+    expect(tester.widget<StoneCard>(card).stone.id, 'sample-20');
+
+    await tester.tap(find.byTooltip('Закрыть карточку'));
+    await tester.pumpAndSettle();
+    expect(find.text('Найдено карточек — 1'), findsOneWidget);
+    final clear = find.byTooltip('Очистить поиск');
+    await tester.ensureVisible(clear);
+    await tester.tap(clear);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('catalog-collection_01')), findsOneWidget);
   });
 }

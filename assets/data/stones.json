@@ -24,7 +24,10 @@
     "audio": "assets/audio/millstone-fragment.wav",
     "soundTitle": "Горсть зерна",
     "catalogNumber": "2",
-    "soundNote": "О работе малого жернова напоминают две струйки зерна перед помолом."
+    "soundNote": "О работе малого жернова напоминают две струйки зерна перед помолом.",
+    "x": 0.2683,
+    "y": 0.677,
+    "locationApproximate": true
   },
   {
     "id": "sandstone-tooth-3",
@@ -36,7 +39,10 @@
     "audio": "assets/audio/sandstone-tooth-3.wav",
     "soundTitle": "Зерно в насечках",
     "catalogNumber": "3",
-    "soundNote": "Прерывистый скребок передаёт выемки зубчатки, а сыпучий звук напоминает о зёрнах песчаника."
+    "soundNote": "Прерывистый скребок передаёт выемки зубчатки, а сыпучий звук напоминает о зёрнах песчаника.",
+    "x": 0.2867,
+    "y": 0.6135,
+    "locationApproximate": true
   },
   {
     "id": "limestone-tooth-4",
@@ -48,7 +54,10 @@
     "audio": "assets/audio/limestone-tooth-4.wav",
     "soundTitle": "Крошка в борозде",
     "catalogNumber": "4",
-    "soundNote": "Сухое трение сменяется россыпью мелкой крошки, навеянной бороздой известняковой зубчатки."
+    "soundNote": "Сухое трение сменяется россыпью мелкой крошки, навеянной бороздой известняковой зубчатки.",
+    "x": 0.315,
+    "y": 0.5946,
+    "locationApproximate": true
   },
   {
     "id": "sandstone-tooth-5",
@@ -60,7 +69,10 @@
     "audio": "assets/audio/sandstone-tooth-5.wav",
     "soundTitle": "Вдоль каменной гребёнки",
     "catalogNumber": "5",
-    "soundNote": "Короткие проходы передают выступы и борозды на палеогеновом песчанике."
+    "soundNote": "Короткие проходы передают выступы и борозды на палеогеновом песчанике.",
+    "x": 0.345,
+    "y": 0.5838,
+    "locationApproximate": true
   },
   {
     "id": "limestone-tooth-6",
@@ -72,7 +84,10 @@
     "audio": "assets/audio/limestone-tooth-6.wav",
     "soundTitle": "Известковая крошка",
     "catalogNumber": "6",
-    "soundNote": "Короткие осыпи передают шероховатые грани и мелкие углубления."
+    "soundNote": "Короткие осыпи передают шероховатые грани и мелкие углубления.",
+    "x": 0.3958,
+    "y": 0.573,
+    "locationApproximate": true
   },
   {
     "id": "sandstone-teeth-7-9",
@@ -84,7 +99,10 @@
     "audio": "assets/audio/sandstone-teeth-7-9.wav",
     "soundTitle": "Три шероховатые грани",
     "catalogNumber": "7–9",
-    "soundNote": "Скребки разной длины напоминают о зубчатках и обломке из разных песчаников."
+    "soundNote": "Скребки разной длины напоминают о зубчатках и обломке из разных песчаников.",
+    "x": 0.4225,
+    "y": 0.6014,
+    "locationApproximate": true
   },
   {
     "id": "cossack-trough",
@@ -96,7 +114,10 @@
     "audio": "assets/audio/cossack-trough.wav",
     "soundTitle": "Капли в корыте",
     "catalogNumber": "10",
-    "soundNote": "Капли и небольшие всплески передают форму выемки, в которой могла бы собраться вода."
+    "soundNote": "Капли и небольшие всплески передают форму выемки, в которой могла бы собраться вода.",
+    "x": 0.42,
+    "y": 0.6459,
+    "locationApproximate": true
   },
   {
     "id": "paleogene-plates",
@@ -108,7 +129,10 @@
     "audio": "assets/audio/paleogene-plates.wav",
     "soundTitle": "Скольжение двух плит",
     "catalogNumber": "11–12",
-    "soundNote": "Два протяжённых движения передают широкие плоскости образцов."
+    "soundNote": "Два протяжённых движения передают широкие плоскости образцов.",
+    "x": 0.39,
+    "y": 0.6851,
+    "locationApproximate": true
   },
   {
     "id": "sandstone-and-limestone",
@@ -120,7 +144,10 @@
     "audio": "assets/audio/sandstone-and-limestone.wav",
     "soundTitle": "Песок и крошка",
     "catalogNumber": "13–14",
-    "soundNote": "Сначала слышны зернистый скребок и песок, затем короткая сухая осыпь известковой крошки."
+    "soundNote": "Сначала слышны зернистый скребок и песок, затем короткая сухая осыпь известковой крошки.",
+    "x": 0.3517,
+    "y": 0.7041,
+    "locationApproximate": true
   },
   {
     "id": "irregular-sandstone",
@@ -132,7 +159,10 @@
     "audio": "assets/audio/irregular-sandstone.wav",
     "soundTitle": "Перекат по песку",
     "catalogNumber": "15",
-    "soundNote": "Перекат то ускоряется, то замедляется, повторяя неровный округлый контур."
+    "soundNote": "Перекат то ускоряется, то замедляется, повторяя неровный округлый контур.",
+    "x": 0.3083,
+    "y": 0.7122,
+    "locationApproximate": true
   },
   {
     "id": "sample-16",
@@ -144,7 +174,10 @@
     "audio": "assets/audio/sample-16.wav",
     "soundTitle": "Через два уступа",
     "catalogNumber": "16",
-    "soundNote": "Два скольжения с паузой передают заметные уступы образца."
+    "soundNote": "Два скольжения с паузой передают заметные уступы образца.",
+    "x": 0.2442,
+    "y": 0.6378,
+    "locationApproximate": true
   },
   {
     "id": "paleogene-sandstone-17",
@@ -156,7 +189,10 @@
     "audio": "assets/audio/paleogene-sandstone-17.wav",
     "soundTitle": "Вдоль песчаных слоёв",
     "catalogNumber": "17",
-    "soundNote": "Протяжённые скребки и мелкая осыпь отсылают к полосам и шероховатой поверхности."
+    "soundNote": "Протяжённые скребки и мелкая осыпь отсылают к полосам и шероховатой поверхности.",
+    "x": 0.2942,
+    "y": 0.6595,
+    "locationApproximate": true
   },
   {
     "id": "perforated-sandstone",
@@ -168,7 +204,10 @@
     "audio": "assets/audio/perforated-sandstone.wav",
     "soundTitle": "Воздух в отверстии",
     "catalogNumber": "18",
-    "soundNote": "У коротких потоков воздуха есть лёгкий полый призвук, навеянный природным отверстием."
+    "soundNote": "У коротких потоков воздуха есть лёгкий полый призвук, навеянный природным отверстием.",
+    "x": 0.3375,
+    "y": 0.6459,
+    "locationApproximate": true
   },
   {
     "id": "yarskoy-boulder",
@@ -180,7 +219,10 @@
     "audio": "assets/audio/yarskoy-boulder.wav",
     "soundTitle": "Валун подо льдом",
     "catalogNumber": "19",
-    "soundNote": "Низкое трение и короткие надломы передают движение ледника, который переносит валуны."
+    "soundNote": "Низкое трение и короткие надломы передают движение ледника, который переносит валуны.",
+    "x": 0.2317,
+    "y": 0.6892,
+    "locationApproximate": true
   },
   {
     "id": "sample-20",
@@ -192,7 +234,10 @@
     "audio": "assets/audio/sample-20.wav",
     "soundTitle": "Вдоль розовой грани",
     "catalogNumber": "20",
-    "soundNote": "Длинное скольжение передаёт широкую плоскость, видимую на фото."
+    "soundNote": "Длинное скольжение передаёт широкую плоскость, видимую на фото.",
+    "x": 0.8017,
+    "y": 0.4811,
+    "locationApproximate": true
   },
   {
     "id": "sample-21",
@@ -204,7 +249,10 @@
     "audio": "assets/audio/sample-21.wav",
     "soundTitle": "Округлый перекат",
     "catalogNumber": "21",
-    "soundNote": "Два переката с замедлением передают округлый контур образца."
+    "soundNote": "Два переката с замедлением передают округлый контур образца.",
+    "x": 0.8375,
+    "y": 0.4716,
+    "locationApproximate": true
   },
   {
     "id": "sample-22",
@@ -216,7 +264,10 @@
     "audio": "assets/audio/sample-22.wav",
     "soundTitle": "Сухая осыпь",
     "catalogNumber": "22",
-    "soundNote": "Тёплые рыже-бурые оттенки подсказали сцену с сухим песком и короткой осыпью."
+    "soundNote": "Тёплые рыже-бурые оттенки подсказали сцену с сухим песком и короткой осыпью.",
+    "x": 0.845,
+    "y": 0.3784,
+    "locationApproximate": true
   },
   {
     "id": "sample-24",
@@ -228,7 +279,10 @@
     "audio": "assets/audio/sample-24.wav",
     "soundTitle": "Листья у камня",
     "catalogNumber": "24",
-    "soundNote": "Порывы поднимают листья и на мгновение затихают. Подсказкой стали растения на фото."
+    "soundNote": "Порывы поднимают листья и на мгновение затихают. Подсказкой стали растения на фото.",
+    "x": 0.8717,
+    "y": 0.4216,
+    "locationApproximate": true
   },
   {
     "id": "sample-26",
@@ -240,7 +294,10 @@
     "audio": "assets/audio/sample-26.wav",
     "soundTitle": "Шорох стеблей",
     "catalogNumber": "26",
-    "soundNote": "Короткие волны шелеста напоминают о длинных стеблях перед камнем."
+    "soundNote": "Короткие волны шелеста напоминают о длинных стеблях перед камнем.",
+    "x": 0.8008,
+    "y": 0.4081,
+    "locationApproximate": true
   },
   {
     "id": "sample-27",
@@ -252,7 +309,10 @@
     "audio": "assets/audio/sample-27.wav",
     "soundTitle": "Поворот на грани",
     "catalogNumber": "27",
-    "soundNote": "Скольжение обрывается и начинается снова, как движение вдоль угловатого края."
+    "soundNote": "Скольжение обрывается и начинается снова, как движение вдоль угловатого края.",
+    "x": 0.8283,
+    "y": 0.4203,
+    "locationApproximate": true
   },
   {
     "id": "sample-28",
@@ -264,7 +324,10 @@
     "audio": "assets/audio/sample-28.wav",
     "soundTitle": "Вода в углублении",
     "catalogNumber": "28",
-    "soundNote": "Несколько отдельных капель и короткое журчание передают форму углубления."
+    "soundNote": "Несколько отдельных капель и короткое журчание передают форму углубления.",
+    "x": 0.7742,
+    "y": 0.4905,
+    "locationApproximate": true
   },
   {
     "id": "sample-29",
@@ -276,7 +339,10 @@
     "audio": "assets/audio/sample-29.wav",
     "soundTitle": "Скребок по бороздам",
     "catalogNumber": "29",
-    "soundNote": "Короткие шероховатые проходы передают извилистый рельеф камня."
+    "soundNote": "Короткие шероховатые проходы передают извилистый рельеф камня.",
+    "x": 0.7917,
+    "y": 0.5405,
+    "locationApproximate": true
   },
   {
     "id": "sample-30",
@@ -288,7 +354,10 @@
     "audio": "assets/audio/sample-30.wav",
     "soundTitle": "Скольжение по плоскости",
     "catalogNumber": "30",
-    "soundNote": "Спокойное протяжённое движение передаёт широкую плоскость и округлый край."
+    "soundNote": "Спокойное протяжённое движение передаёт широкую плоскость и округлый край.",
+    "x": 0.835,
+    "y": 0.5392,
+    "locationApproximate": true
   },
   {
     "id": "sample-32",
@@ -300,7 +369,10 @@
     "audio": "assets/audio/sample-32.wav",
     "soundTitle": "Сухая грань",
     "catalogNumber": "32",
-    "soundNote": "Глухое скольжение и короткие шорохи передают переход от тёмной грани к светлым участкам."
+    "soundNote": "Глухое скольжение и короткие шорохи передают переход от тёмной грани к светлым участкам.",
+    "x": 0.7667,
+    "y": 0.5919,
+    "locationApproximate": true
   },
   {
     "id": "sample-38",
@@ -312,7 +384,10 @@
     "audio": "assets/audio/sample-38.wav",
     "soundTitle": "Мелкая россыпь",
     "catalogNumber": "38",
-    "soundNote": "Россыпь коротких звуков напоминает о светлых пятнах на поверхности."
+    "soundNote": "Россыпь коротких звуков напоминает о светлых пятнах на поверхности.",
+    "x": 0.7342,
+    "y": 0.573,
+    "locationApproximate": true
   },
   {
     "id": "coral-slab",
@@ -323,7 +398,10 @@
     "image": "assets/images/stone_02.webp",
     "audio": "assets/audio/stone_02.wav",
     "soundTitle": "Прибой и пузырьки",
-    "soundNote": "Прибой и отдельные пузырьки напоминают о морской среде, в которой жили одиночные кораллы."
+    "soundNote": "Прибой и отдельные пузырьки напоминают о морской среде, в которой жили одиночные кораллы.",
+    "x": 0.5767,
+    "y": 0.3676,
+    "locationApproximate": true
   },
   {
     "id": "collection-four-stones",
@@ -334,7 +412,10 @@
     "image": "assets/images/collection-four-stones.webp",
     "audio": "assets/audio/collection-four-stones.wav",
     "soundTitle": "Перекаты среди камней",
-    "soundNote": "Группа камней на снимке подсказала два переката с разной тяжестью и темпом."
+    "soundNote": "Группа камней на снимке подсказала два переката с разной тяжестью и темпом.",
+    "x": 0.3575,
+    "y": 0.2838,
+    "locationApproximate": true
   },
   {
     "id": "manganese-sandstone",
@@ -345,7 +426,10 @@
     "image": "assets/images/manganese-sandstone.webp",
     "audio": "assets/audio/manganese-sandstone.wav",
     "soundTitle": "Красноватая осыпь",
-    "soundNote": "Сухое трение передаёт зернистость песчаника. Название сцены отсылает к цвету образца."
+    "soundNote": "Сухое трение передаёт зернистость песчаника. Название сцены отсылает к цвету образца.",
+    "x": 0.1383,
+    "y": 0.4027,
+    "locationApproximate": true
   },
   {
     "id": "petrified-wood",
@@ -356,7 +440,10 @@
     "image": "assets/images/petrified-wood.webp",
     "audio": "assets/audio/petrified-wood.wav",
     "soundTitle": "От волокна к камню",
-    "soundNote": "Сперва слышен короткий скрип древесных волокон, затем сухой излом и россыпь."
+    "soundNote": "Сперва слышен короткий скрип древесных волокон, затем сухой излом и россыпь.",
+    "x": 0.1883,
+    "y": 0.3649,
+    "locationApproximate": true
   },
   {
     "id": "paired-paleogene-sandstone",
@@ -367,7 +454,10 @@
     "image": "assets/images/paired-paleogene-sandstone.webp",
     "audio": "assets/audio/paired-paleogene-sandstone.wav",
     "soundTitle": "Два пласта песчаника",
-    "soundNote": "Два скребка разной шероховатости передают соседние образцы, затем слышна песчаная осыпь."
+    "soundNote": "Два скребка разной шероховатости передают соседние образцы, затем слышна песчаная осыпь.",
+    "x": 0.1833,
+    "y": 0.4351,
+    "locationApproximate": true
   },
   {
     "id": "dubovsky-sandstone",

@@ -6,9 +6,16 @@ import '../audio/stone_audio.dart';
 import '../models/stone.dart';
 
 class StoneCard extends StatefulWidget {
-  const StoneCard({super.key, required this.stone});
+  const StoneCard({
+    super.key,
+    required this.stone,
+    this.onPrevious,
+    this.onNext,
+  });
 
   final Stone stone;
+  final VoidCallback? onPrevious;
+  final VoidCallback? onNext;
 
   @override
   State<StoneCard> createState() => _StoneCardState();
@@ -63,11 +70,19 @@ class _StoneCardState extends State<StoneCard> {
   void _closeAudio() {
     if (_closing) return;
     _closing = true;
-    final player = _player;
-    if (player != null) unawaited(_disposePlayer(player));
+    unawaited(_releaseAudio());
   }
 
-  Future<void> _disposePlayer(StoneAudio player) async {
+  Future<void> _navigate(VoidCallback changeCard) async {
+    if (_closing) return;
+    setState(() => _closing = true);
+    await _releaseAudio();
+    if (mounted && ModalRoute.of(context)?.isCurrent == true) changeCard();
+  }
+
+  Future<void> _releaseAudio() async {
+    final player = _player;
+    if (player == null) return;
     try {
       // stop меняет желаемое состояние даже при незавершённом play.
       await player.stop();
@@ -93,6 +108,8 @@ class _StoneCardState extends State<StoneCard> {
     final stone = widget.stone;
     final theme = Theme.of(context);
     final imagePath = stone.image;
+    final previous = widget.onPrevious;
+    final next = widget.onNext;
     return PopScope<void>(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _closeAudio();
@@ -140,16 +157,10 @@ class _StoneCardState extends State<StoneCard> {
                           borderRadius: BorderRadius.circular(12),
                           child: imagePath == null
                               ? const _MissingPhoto()
-                              : ColoredBox(
-                                  color:
-                                      theme.colorScheme.surfaceContainerHighest,
-                                  child: Image.asset(
-                                    imagePath,
-                                    fit: BoxFit.contain,
-                                    semanticLabel: 'Фото экспоната',
-                                    errorBuilder: (_, _, _) =>
-                                        const _MissingPhoto(),
-                                  ),
+                              : _PhotoThumbnail(
+                                  path: imagePath,
+                                  title: stone.title,
+                                  enabled: !_closing,
                                 ),
                         ),
                       ),
@@ -183,7 +194,7 @@ class _StoneCardState extends State<StoneCard> {
                         const SizedBox(height: 8),
                         FilledButton.icon(
                           key: const ValueKey('audio-toggle'),
-                          onPressed: _busy ? null : _toggleAudio,
+                          onPressed: _busy || _closing ? null : _toggleAudio,
                           icon: Icon(_playing ? Icons.stop : Icons.play_arrow),
                           label: Text(
                             _busy
@@ -204,6 +215,32 @@ class _StoneCardState extends State<StoneCard> {
                 ),
               ),
             ),
+            if (previous != null || next != null) ...[
+              const Divider(height: 1),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 3, 12, 3),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextButton(
+                        onPressed: previous == null || _closing
+                            ? null
+                            : () => _navigate(previous),
+                        child: const Text('Предыдущий'),
+                      ),
+                    ),
+                    Expanded(
+                      child: TextButton(
+                        onPressed: next == null || _closing
+                            ? null
+                            : () => _navigate(next),
+                        child: const Text('Следующий'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
@@ -215,6 +252,183 @@ class _StoneCardState extends State<StoneCard> {
     final label = collectionLabel(stone.collectionId);
     final catalogNumber = stone.catalogNumber;
     return catalogNumber == null ? label : '$label · №$catalogNumber';
+  }
+}
+
+class _PhotoThumbnail extends StatelessWidget {
+  const _PhotoThumbnail({
+    required this.path,
+    required this.title,
+    required this.enabled,
+  });
+
+  final String path;
+  final String title;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    const label = 'Открыть фото на весь экран';
+    return Image.asset(
+      path,
+      fit: BoxFit.contain,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) => const _MissingPhoto(),
+      frameBuilder: (context, image, frame, synchronouslyLoaded) {
+        if (frame == null && !synchronouslyLoaded) return image;
+        return Material(
+          color: theme.colorScheme.surfaceContainerHighest,
+          child: Tooltip(
+            message: label,
+            excludeFromSemantics: true,
+            child: Semantics(
+              label: label,
+              button: true,
+              enabled: enabled,
+              child: InkWell(
+                onTap: !enabled
+                    ? null
+                    : () => Navigator.of(context).push<void>(
+                        MaterialPageRoute(
+                          fullscreenDialog: true,
+                          builder: (context) =>
+                              _PhotoViewer(path: path, title: title),
+                        ),
+                      ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    image,
+                    Positioned(
+                      bottom: 8,
+                      right: 8,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surface,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsets.all(8),
+                          child: Icon(Icons.fullscreen),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _PhotoViewer extends StatefulWidget {
+  const _PhotoViewer({required this.path, required this.title});
+
+  final String path;
+  final String title;
+
+  @override
+  State<_PhotoViewer> createState() => _PhotoViewerState();
+}
+
+class _PhotoViewerState extends State<_PhotoViewer> {
+  static const _maxZoom = 5.0;
+  final _view = TransformationController();
+
+  void _zoom(Size viewport, double factor) {
+    final zoom = (_view.value.getMaxScaleOnAxis() * factor).clamp(
+      1.0,
+      _maxZoom,
+    );
+    final center = viewport.center(Offset.zero);
+    final scene = _view.toScene(center);
+    final x = (center.dx - scene.dx * zoom).clamp(
+      viewport.width * (1 - zoom),
+      0.0,
+    );
+    final y = (center.dy - scene.dy * zoom).clamp(
+      viewport.height * (1 - zoom),
+      0.0,
+    );
+    _view.value = Matrix4.diagonal3Values(zoom, zoom, 1)
+      ..setTranslationRaw(x, y, 0);
+  }
+
+  @override
+  void dispose() {
+    _view.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        leading: IconButton(
+          tooltip: 'Закрыть фото',
+          icon: const Icon(Icons.close),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        title: Text(widget.title, maxLines: 2, overflow: TextOverflow.ellipsis),
+      ),
+      backgroundColor: const Color(0xff141c16),
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, bounds) => Stack(
+            fit: StackFit.expand,
+            children: [
+              InteractiveViewer(
+                transformationController: _view,
+                minScale: 1,
+                maxScale: _maxZoom,
+                child: Image.asset(
+                  widget.path,
+                  fit: BoxFit.contain,
+                  semanticLabel: 'Фото · ${widget.title}',
+                  errorBuilder: (_, _, _) => const _MissingPhoto(),
+                ),
+              ),
+              Positioned(
+                bottom: 12,
+                right: 12,
+                child: Material(
+                  color: Theme.of(context).colorScheme.surface,
+                  borderRadius: BorderRadius.circular(24),
+                  child: AnimatedBuilder(
+                    animation: _view,
+                    builder: (context, _) {
+                      final zoom = _view.value.getMaxScaleOnAxis();
+                      return Row(
+                        children: [
+                          IconButton(
+                            tooltip: 'Уменьшить фото',
+                            onPressed: zoom > 1.001
+                                ? () => _zoom(bounds.biggest, 1 / 1.5)
+                                : null,
+                            icon: const Icon(Icons.remove),
+                          ),
+                          IconButton(
+                            tooltip: 'Приблизить фото',
+                            onPressed: zoom < _maxZoom
+                                ? () => _zoom(bounds.biggest, 1.5)
+                                : null,
+                            icon: const Icon(Icons.add),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
   }
 }
 

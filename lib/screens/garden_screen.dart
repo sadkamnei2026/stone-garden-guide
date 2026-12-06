@@ -14,10 +14,11 @@ class GardenScreen extends StatefulWidget {
 }
 
 class _GardenScreenState extends State<GardenScreen> {
-  final _catalogKey = GlobalKey();
+  final _catalogKey = GlobalKey<_CatalogState>();
   final _scroll = ScrollController();
   Future<_CatalogData>? _data;
   String _activeCollection = '';
+  bool _mapDragging = false;
 
   @override
   void didChangeDependencies() {
@@ -33,13 +34,30 @@ class _GardenScreenState extends State<GardenScreen> {
     return (stones: stones, zones: zones);
   }
 
-  Future<void> _open(Stone stone) => showDialog<void>(
-    context: context,
-    builder: (context) => StoneCard(stone: stone),
-  );
+  Future<void> _open(Stone stone, List<Stone> collection) {
+    var index = collection.indexOf(stone);
+    final count = collection.length;
+    return showDialog<void>(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, update) {
+          final current = collection[index];
+          return StoneCard(
+            key: ValueKey(current.id),
+            stone: current,
+            onPrevious: index > 0 ? () => update(() => index--) : null,
+            onNext: index + 1 < count ? () => update(() => index++) : null,
+          );
+        },
+      ),
+    );
+  }
 
   void _showCatalog([String? collection]) {
-    if (collection != null) setState(() => _activeCollection = collection);
+    if (collection != null) {
+      _catalogKey.currentState?.clearSearch();
+      setState(() => _activeCollection = collection);
+    }
     final catalog = _catalogKey.currentContext;
     if (catalog != null) {
       Scrollable.ensureVisible(
@@ -63,8 +81,11 @@ class _GardenScreenState extends State<GardenScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final wide = constraints.maxWidth >= 900;
-            return SingleChildScrollView(
+            final page = SingleChildScrollView(
               controller: _scroll,
+              physics: _mapDragging
+                  ? const NeverScrollableScrollPhysics()
+                  : null,
               padding: EdgeInsets.fromLTRB(
                 wide ? 40 : 18,
                 wide ? 28 : 12,
@@ -137,6 +158,13 @@ class _GardenScreenState extends State<GardenScreen> {
                           final selected = groups.containsKey(_activeCollection)
                               ? _activeCollection
                               : keys.firstOrNull;
+                          void openStone(Stone stone) {
+                            _open(
+                              stone,
+                              groups[stone.collectionId ?? 'other']!,
+                            );
+                          }
+
                           final plan = _Plan(
                             stones: data.stones,
                             zones: data.zones
@@ -145,8 +173,8 @@ class _GardenScreenState extends State<GardenScreen> {
                                       groups.containsKey(zone.collectionId),
                                 )
                                 .toList(),
-                            onOpen: _open,
-                            onZone: (zone) => _showCatalog(zone.collectionId),
+                            onOpen: openStone,
+                            onCatalog: _showCatalog,
                           );
                           final intro = _Intro(
                             wide: wide,
@@ -171,19 +199,27 @@ class _GardenScreenState extends State<GardenScreen> {
                                 plan,
                               ],
                               SizedBox(height: wide ? 40 : 24),
-                              _Catalog(
-                                key: _catalogKey,
-                                groups: groups,
-                                collections: keys,
-                                total: data.stones.length,
-                                selected: selected,
-                                onSelect: (id) =>
-                                    setState(() => _activeCollection = id),
-                                onOpen: _open,
-                                onMap: () => _scroll.animateTo(
-                                  0,
-                                  duration: const Duration(milliseconds: 280),
-                                  curve: Curves.easeOut,
+                              ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: (constraints.maxHeight - 52).clamp(
+                                    0.0,
+                                    double.infinity,
+                                  ),
+                                ),
+                                child: _Catalog(
+                                  key: _catalogKey,
+                                  groups: groups,
+                                  collections: keys,
+                                  stones: data.stones,
+                                  selected: selected,
+                                  onSelect: (id) =>
+                                      setState(() => _activeCollection = id),
+                                  onOpen: openStone,
+                                  onMap: () => _scroll.animateTo(
+                                    0,
+                                    duration: const Duration(milliseconds: 280),
+                                    curve: Curves.easeOut,
+                                  ),
                                 ),
                               ),
                             ],
@@ -194,6 +230,13 @@ class _GardenScreenState extends State<GardenScreen> {
                   ),
                 ),
               ),
+            );
+            return NotificationListener<GardenMapDrag>(
+              onNotification: (drag) {
+                setState(() => _mapDragging = drag.active);
+                return true;
+              },
+              child: page,
             );
           },
         ),
@@ -253,13 +296,13 @@ class _Plan extends StatelessWidget {
     required this.stones,
     required this.zones,
     required this.onOpen,
-    required this.onZone,
+    required this.onCatalog,
   });
 
   final List<Stone> stones;
   final List<GardenZone> zones;
   final ValueChanged<Stone> onOpen;
-  final ValueChanged<GardenZone> onZone;
+  final ValueChanged<String> onCatalog;
 
   @override
   Widget build(BuildContext context) {
@@ -289,31 +332,7 @@ class _Plan extends StatelessWidget {
               stones: stones,
               zones: zones,
               onOpen: onOpen,
-              onZone: onZone,
-            ),
-            if (zones.isNotEmpty)
-              Wrap(
-                spacing: 8,
-                children: [
-                  for (final zone in zones)
-                    TextButton.icon(
-                      onPressed: () => onZone(zone),
-                      icon: MapBadge(
-                        number: collectionNumber(zone.collectionId),
-                        size: 25,
-                      ),
-                      label: Text(zone.label),
-                    ),
-                ],
-              ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
-              child: Text(
-                'Номера обозначают площадки с коллекциями. Остальные коллекции открываются в каталоге.',
-                style: theme.textTheme.bodyMedium!.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
+              onCatalog: onCatalog,
             ),
           ],
         ),
@@ -322,12 +341,12 @@ class _Plan extends StatelessWidget {
   }
 }
 
-class _Catalog extends StatelessWidget {
+class _Catalog extends StatefulWidget {
   const _Catalog({
     super.key,
     required this.groups,
     required this.collections,
-    required this.total,
+    required this.stones,
     required this.selected,
     required this.onSelect,
     required this.onOpen,
@@ -336,16 +355,69 @@ class _Catalog extends StatelessWidget {
 
   final Map<String, List<Stone>> groups;
   final List<String> collections;
-  final int total;
+  final List<Stone> stones;
   final String? selected;
   final ValueChanged<String> onSelect;
   final ValueChanged<Stone> onOpen;
   final VoidCallback onMap;
 
   @override
+  State<_Catalog> createState() => _CatalogState();
+}
+
+class _CatalogState extends State<_Catalog> {
+  static final _words = RegExp(r'[a-zа-я0-9]+');
+  static final _digits = RegExp(r'[0-9]+');
+  static final _range = RegExp(r'^([0-9]+)\s*[-–—]\s*([0-9]+)$');
+  final _search = TextEditingController();
+
+  static String _normalize(String value) =>
+      value.toLowerCase().replaceAll('ё', 'е');
+
+  bool _matches(Stone stone, List<String> query) {
+    final description = _normalize('${stone.title} ${stone.description}');
+    final number = _normalize(stone.catalogNumber ?? '');
+    final range = _range.firstMatch(number);
+    final first = int.tryParse(range?[1] ?? '');
+    final last = int.tryParse(range?[2] ?? '');
+    final numbers = _digits
+        .allMatches(number)
+        .map((match) => int.tryParse(match[0]!))
+        .toSet();
+    return query.every((term) {
+      final target = int.tryParse(term, radix: 10);
+      if (target == null) {
+        return description.contains(term) ||
+            _words.allMatches(number).any((part) => part[0] == term);
+      }
+      return numbers.contains(target) ||
+          (first != null && last != null && target >= first && target <= last);
+    });
+  }
+
+  void clearSearch() {
+    if (_search.text.isEmpty) return;
+    _search.clear();
+    setState(() {});
+  }
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final visible = groups[selected] ?? const <Stone>[];
+    final query = _words
+        .allMatches(_normalize(_search.text))
+        .map((part) => part[0]!)
+        .toList();
+    final searching = query.isNotEmpty;
+    final visible = searching
+        ? widget.stones.where((stone) => _matches(stone, query)).toList()
+        : widget.groups[widget.selected] ?? const <Stone>[];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -362,33 +434,61 @@ class _Catalog extends StatelessWidget {
                 ),
               ),
             ),
-            TextButton(onPressed: onMap, child: const Text('К схеме')),
+            TextButton(onPressed: widget.onMap, child: const Text('К схеме')),
           ],
         ),
-        if (total > 0)
+        if (widget.stones.isNotEmpty) ...[
+          TextField(
+            key: const ValueKey('catalog-search'),
+            controller: _search,
+            textInputAction: TextInputAction.search,
+            onChanged: (_) => setState(() {}),
+            decoration: InputDecoration(
+              labelText: 'Название, порода или номер',
+              prefixIcon: const Icon(Icons.search),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(13),
+              ),
+              filled: true,
+              fillColor: theme.colorScheme.surface,
+              suffixIcon: _search.text.isEmpty
+                  ? null
+                  : IconButton(
+                      tooltip: 'Очистить поиск',
+                      onPressed: clearSearch,
+                      icon: const Icon(Icons.close),
+                    ),
+            ),
+          ),
+          const SizedBox(height: 9),
           Text(
-            'Всего карточек — $total',
+            searching
+                ? 'Найдено карточек — ${visible.length}'
+                : 'Всего карточек — ${widget.stones.length}',
             style: theme.textTheme.bodyMedium!.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-        const SizedBox(height: 6),
-        if (collections.isEmpty)
+        ],
+        if (widget.collections.isEmpty)
           const Text('В путеводителе пока нет экспонатов.'),
-        Wrap(
-          spacing: 7,
-          runSpacing: 2,
-          children: [
-            for (final id in collections)
-              ChoiceChip(
-                key: ValueKey('catalog-$id'),
-                label: Text(collectionLabel(id)),
-                selected: id == selected,
-                onSelected: (_) => onSelect(id),
-              ),
-          ],
-        ),
+        if (!searching)
+          Wrap(
+            spacing: 7,
+            runSpacing: 2,
+            children: [
+              for (final id in widget.collections)
+                ChoiceChip(
+                  key: ValueKey('catalog-$id'),
+                  label: Text(collectionLabel(id)),
+                  selected: id == widget.selected,
+                  onSelected: (_) => widget.onSelect(id),
+                ),
+            ],
+          ),
         const SizedBox(height: 10),
+        if (searching && visible.isEmpty)
+          const Text('Ничего не найдено. Попробуйте изменить запрос.'),
         LayoutBuilder(
           builder: (context, bounds) {
             final columns = bounds.maxWidth >= 1020
@@ -406,7 +506,10 @@ class _Catalog extends StatelessWidget {
                     width: itemWidth,
                     child: _CatalogTile(
                       stone: stone,
-                      onTap: () => onOpen(stone),
+                      onTap: () {
+                        FocusScope.of(context).unfocus();
+                        widget.onOpen(stone);
+                      },
                     ),
                   ),
               ],
