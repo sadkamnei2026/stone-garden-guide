@@ -7,7 +7,9 @@ import '../widgets/stone_card.dart';
 typedef _CatalogData = ({List<Stone> stones, List<GardenZone> zones});
 
 class GardenScreen extends StatefulWidget {
-  const GardenScreen({super.key});
+  const GardenScreen({super.key, this.initialStoneId});
+
+  final String? initialStoneId;
 
   @override
   State<GardenScreen> createState() => _GardenScreenState();
@@ -15,10 +17,12 @@ class GardenScreen extends StatefulWidget {
 
 class _GardenScreenState extends State<GardenScreen> {
   final _catalogKey = GlobalKey<_CatalogState>();
+  final _mapKey = GlobalKey<GardenMapState>();
   final _scroll = ScrollController();
   Future<_CatalogData>? _data;
   String _activeCollection = '';
   bool _mapDragging = false;
+  bool _handledLink = false;
 
   @override
   void didChangeDependencies() {
@@ -27,17 +31,39 @@ class _GardenScreenState extends State<GardenScreen> {
   }
 
   Future<_CatalogData> _load(AssetBundle bundle) async {
+    final linkedId = widget.initialStoneId;
     final (stones, zones) = await (
       Stone.load(bundle),
       GardenZone.load(bundle),
     ).wait;
+    if (mounted && !_handledLink && linkedId != null && linkedId.isNotEmpty) {
+      _handledLink = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        final linked = stones
+            .where((stone) => stone.id == linkedId)
+            .firstOrNull;
+        if (linked == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Экспонат по ссылке не найден.')),
+          );
+          return;
+        }
+        _open(
+          linked,
+          stones
+              .where((stone) => stone.collectionId == linked.collectionId)
+              .toList(),
+        );
+      });
+    }
     return (stones: stones, zones: zones);
   }
 
-  Future<void> _open(Stone stone, List<Stone> collection) {
+  Future<void> _open(Stone stone, List<Stone> collection) async {
     var index = collection.indexOf(stone);
     final count = collection.length;
-    return showDialog<void>(
+    final route = DialogRoute<Stone>(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, update) {
@@ -45,12 +71,32 @@ class _GardenScreenState extends State<GardenScreen> {
           return StoneCard(
             key: ValueKey(current.id),
             stone: current,
+            shareUrl: Uri.https(
+              'sadkamnei2026.github.io',
+              '/stone-garden-guide/',
+              {'stone': current.id},
+            ),
+            onShowOnMap: current.x != null && current.y != null
+                ? () => Navigator.of(context).pop(current)
+                : null,
             onPrevious: index > 0 ? () => update(() => index--) : null,
             onNext: index + 1 < count ? () => update(() => index++) : null,
           );
         },
       ),
     );
+    final target = await Navigator.of(context, rootNavigator: true).push(route);
+    if (target == null) return;
+    // Дождаться завершения диалога и восстановления фокуса страницы.
+    await route.completed;
+    if (!mounted) return;
+    _mapKey.currentState?.showStone(target);
+    await WidgetsBinding.instance.endOfFrame;
+    if (!mounted || !_scroll.hasClients) return;
+    final map = _mapKey.currentContext?.findRenderObject();
+    if (map != null && map.attached) {
+      _scroll.position.ensureVisible(map);
+    }
   }
 
   void _showCatalog([String? collection]) {
@@ -166,6 +212,7 @@ class _GardenScreenState extends State<GardenScreen> {
                           }
 
                           final plan = _Plan(
+                            mapKey: _mapKey,
                             stones: data.stones,
                             zones: data.zones
                                 .where(
@@ -293,12 +340,14 @@ class _Intro extends StatelessWidget {
 
 class _Plan extends StatelessWidget {
   const _Plan({
+    required this.mapKey,
     required this.stones,
     required this.zones,
     required this.onOpen,
     required this.onCatalog,
   });
 
+  final GlobalKey<GardenMapState> mapKey;
   final List<Stone> stones;
   final List<GardenZone> zones;
   final ValueChanged<Stone> onOpen;
@@ -329,6 +378,7 @@ class _Plan extends StatelessWidget {
               ),
             ),
             GardenMap(
+              key: mapKey,
               stones: stones,
               zones: zones,
               onOpen: onOpen,

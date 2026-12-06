@@ -31,6 +31,70 @@ class CatalogBundle extends CachingAssetBundle {
 void main() {
   final catalog = File(catalogPath).readAsStringSync();
 
+  testWidgets('Прямая ссылка, копирование и переход к выделенному камню', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 700);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final messenger = tester.binding.defaultBinaryMessenger;
+    String? clipboard;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') {
+        clipboard = call.arguments['text'] as String;
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+
+    await tester.pumpWidget(
+      DefaultAssetBundle(
+        bundle: CatalogBundle(catalog),
+        child: const GardenApp(initialStoneId: 'coral-slab'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final card = find.byType(StoneCard);
+    expect(tester.widget<StoneCard>(card).stone.id, 'coral-slab');
+    final share = find.text('Поделиться');
+    await tester.ensureVisible(share);
+    await tester.tap(share);
+    await tester.pumpAndSettle();
+    expect(
+      clipboard,
+      'https://sadkamnei2026.github.io/stone-garden-guide/?stone=coral-slab',
+    );
+    expect(find.text('Ссылка скопирована'), findsOneWidget);
+
+    final locate = find.text('Показать на схеме');
+    await tester.ensureVisible(locate);
+    await tester.tap(locate);
+    await tester.pumpAndSettle();
+    expect(card, findsNothing);
+    final dot = find.byKey(const ValueKey('map-coral-slab'));
+    expect(dot.hitTestable(), findsOneWidget);
+    expect(
+      find.descendant(
+        of: dot,
+        matching: find.byWidgetPredicate(
+          (widget) => widget is Semantics && widget.properties.selected == true,
+        ),
+      ),
+      findsOneWidget,
+    );
+    expect(find.byKey(const ValueKey('map-zone-collection_03')), findsNothing);
+    final viewer = tester.widget<InteractiveViewer>(
+      find.byType(InteractiveViewer),
+    );
+    expect(viewer.transformationController!.value.getMaxScaleOnAxis(), 4.5);
+    await tester.tap(dot);
+    await tester.pumpAndSettle();
+    expect(tester.widget<StoneCard>(card).stone.id, 'coral-slab');
+  });
+
   test(
     'Площадки, фотографии и звуки каталога указывают на реальные данные',
     () async {
@@ -351,7 +415,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.widget<StoneCard>(card).stone.id, 'sample-20');
 
-    await tester.tap(find.byTooltip('Закрыть карточку'));
+    final locate = find.text('Показать на схеме');
+    await tester.ensureVisible(locate);
+    await tester.tap(locate);
+    await tester.pumpAndSettle();
+    expect(card, findsNothing);
+    expect(
+      find.byKey(const ValueKey('map-sample-20')).hitTestable(),
+      findsOneWidget,
+    );
+
+    final openCatalog = find.text('Открыть каталог');
+    await tester.ensureVisible(openCatalog);
+    await tester.tap(openCatalog);
     await tester.pumpAndSettle();
     expect(find.text('Найдено карточек — 1'), findsOneWidget);
     final clear = find.byTooltip('Очистить поиск');

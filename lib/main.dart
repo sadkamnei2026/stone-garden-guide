@@ -3,10 +3,13 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'screens/garden_screen.dart';
 
-void main() => runApp(const GardenApp());
+void main() =>
+    runApp(GardenApp(initialStoneId: Uri.base.queryParameters['stone']));
 
 class GardenApp extends StatelessWidget {
-  const GardenApp({super.key});
+  const GardenApp({super.key, this.initialStoneId});
+
+  final String? initialStoneId;
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +36,7 @@ class GardenApp extends StatelessWidget {
           style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
         ),
       ),
-      home: const GardenScreen(),
+      home: GardenScreen(initialStoneId: initialStoneId),
     );
   }
 }

@@ -27,11 +27,26 @@ class GardenMap extends StatefulWidget {
   final ValueChanged<String> onCatalog;
 
   @override
-  State<GardenMap> createState() => _GardenMapState();
+  GardenMapState createState() => GardenMapState();
 }
 
-class _GardenMapState extends State<GardenMap> {
-  final _selected = ValueNotifier<GardenZone?>(null);
+class _MapSelection {
+  const _MapSelection({this.zone, this.stone});
+
+  final GardenZone? zone;
+  final Stone? stone;
+}
+
+class GardenMapState extends State<GardenMap> {
+  final _selected = ValueNotifier(const _MapSelection());
+
+  void showStone(Stone stone) {
+    if (stone.x == null || stone.y == null) return;
+    final zone = widget.zones
+        .where((zone) => zone.collectionId == stone.collectionId)
+        .firstOrNull;
+    _selected.value = _MapSelection(zone: zone, stone: stone);
+  }
 
   Future<void> _expand() async {
     final collection = await Navigator.of(context).push<String>(
@@ -68,8 +83,8 @@ class _GardenMapState extends State<GardenMap> {
       builder: (context, selected, _) => _MapPane(
         zones: widget.zones,
         stones: widget.stones,
-        zone: selected,
-        onZone: (zone) => _selected.value = zone,
+        selection: selected,
+        onZone: (zone) => _selected.value = _MapSelection(zone: zone),
         onOpen: widget.onOpen,
         onCatalog: onCatalog,
         onExpand: fullscreen ? null : _expand,
@@ -91,7 +106,7 @@ class _MapPane extends StatefulWidget {
   const _MapPane({
     required this.zones,
     required this.stones,
-    required this.zone,
+    required this.selection,
     required this.onZone,
     required this.onOpen,
     required this.onCatalog,
@@ -100,7 +115,9 @@ class _MapPane extends StatefulWidget {
 
   final List<GardenZone> zones;
   final List<Stone> stones;
-  final GardenZone? zone;
+  final _MapSelection selection;
+  GardenZone? get zone => selection.zone;
+  Stone? get target => selection.stone;
   final ValueChanged<GardenZone?> onZone;
   final ValueChanged<Stone> onOpen;
   final ValueChanged<String> onCatalog;
@@ -127,14 +144,17 @@ class _MapPaneState extends State<_MapPane>
   Size _viewport = Size.zero;
 
   bool get _fullscreen => widget.onExpand == null;
+  bool get _overview => widget.zone == null && widget.target == null;
 
   List<Stone> get _visibleStones => [
     for (final stone in widget.stones)
-      if (stone.x != null && stone.y != null)
-        if (widget.zone == null
+      if (stone.x != null && stone.y != null && stone.id != widget.target?.id)
+        if (_overview
             ? !stone.locationApproximate
-            : stone.collectionId == widget.zone!.collectionId)
+            : stone.collectionId == widget.zone?.collectionId &&
+                  widget.zone != null)
           stone,
+    ?widget.target,
   ];
 
   Rect get _art => Alignment.center.inscribe(
@@ -172,6 +192,10 @@ class _MapPaneState extends State<_MapPane>
 
   void _focus({bool animate = true}) {
     if (_viewport.isEmpty) return;
+    if (widget.target case final target?) {
+      _move(_view(_point(target.x!, target.y!), 4.5), animate: animate);
+      return;
+    }
     final zone = widget.zone;
     if (zone == null) {
       _move(Matrix4.identity(), animate: animate);
@@ -197,7 +221,7 @@ class _MapPaneState extends State<_MapPane>
   }
 
   void _select(GardenZone? zone) {
-    if (zone == widget.zone) {
+    if (zone == widget.zone && widget.target == null) {
       _focus();
     } else {
       widget.onZone(zone);
@@ -214,7 +238,7 @@ class _MapPaneState extends State<_MapPane>
   @override
   void didUpdateWidget(covariant _MapPane oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.zone?.collectionId != widget.zone?.collectionId) {
+    if (oldWidget.selection != widget.selection) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _focus();
       });
@@ -231,6 +255,7 @@ class _MapPaneState extends State<_MapPane>
   @override
   Widget build(BuildContext context) {
     final zone = widget.zone;
+    final target = widget.target;
     final map = ClipRRect(
       borderRadius: BorderRadius.circular(13),
       child: LayoutBuilder(builder: _buildViewport),
@@ -251,19 +276,21 @@ class _MapPaneState extends State<_MapPane>
               child: map,
             ),
           ),
-        if (zone != null)
+        if (!_overview)
           Row(
             children: [
               Expanded(
                 child: Text(
-                  '${zone.label} · ${collectionLabel(zone.collectionId)}',
+                  target?.title ??
+                      '${zone!.label} · ${collectionLabel(zone.collectionId)}',
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
               ),
-              TextButton(
-                onPressed: () => widget.onCatalog(zone.collectionId),
-                child: const Text('Список экспонатов'),
-              ),
+              if (zone != null)
+                TextButton(
+                  onPressed: () => widget.onCatalog(zone.collectionId),
+                  child: const Text('Список экспонатов'),
+                ),
             ],
           )
         else
@@ -281,9 +308,9 @@ class _MapPaneState extends State<_MapPane>
                 ),
             ],
           ),
-        if (widget.zones.isNotEmpty)
+        if (widget.zones.isNotEmpty || target != null)
           Text(
-            zone == null
+            _overview
                 ? 'Выберите площадку, чтобы увидеть её экспонаты.'
                 : 'Точки с обводкой показывают примерное расположение.',
             style: Theme.of(context).textTheme.bodyMedium,
@@ -301,7 +328,7 @@ class _MapPaneState extends State<_MapPane>
           children: [
             TextButton(
               key: const ValueKey('map-reset'),
-              onPressed: widget.zone != null || zoom > 1.001
+              onPressed: !_overview || zoom > 1.001
                   ? () => _select(null)
                   : null,
               child: const Text('Весь сад'),
@@ -338,7 +365,7 @@ class _MapPaneState extends State<_MapPane>
       });
     }
     final art = _art;
-    final zone = widget.zone;
+    final overview = _overview;
     final stones = _visibleStones;
     final viewer = InteractiveViewer(
       transformationController: _camera,
@@ -366,7 +393,7 @@ class _MapPaneState extends State<_MapPane>
               animation: _camera,
               builder: (context, _) => Stack(
                 children: [
-                  if (zone == null)
+                  if (overview)
                     for (final item in widget.zones)
                       _pin(
                         _point(item.x, item.y),
@@ -384,15 +411,19 @@ class _MapPaneState extends State<_MapPane>
                       key: ValueKey('map-${stone.id}'),
                       label: '${stone.title} на схеме',
                       onPressed: () => widget.onOpen(stone),
-                      targetSize: zone == null
+                      targetSize: overview
                           ? _overviewMarkerSize
                           : _stoneTargetSize,
-                      child: zone == null
+                      selected: stone.id == widget.target?.id,
+                      child: overview
                           ? const MapBadge(
                               icon: Icons.place_outlined,
                               approximate: false,
                             )
-                          : _StoneDot(approximate: stone.locationApproximate),
+                          : _StoneDot(
+                              approximate: stone.locationApproximate,
+                              highlighted: stone.id == widget.target?.id,
+                            ),
                     ),
                 ],
               ),
@@ -431,6 +462,7 @@ class _MapPaneState extends State<_MapPane>
     required VoidCallback onPressed,
     required Widget child,
     double targetSize = _overviewMarkerSize,
+    bool selected = false,
   }) {
     final size = targetSize / _camera.value.getMaxScaleOnAxis();
     return Positioned(
@@ -453,6 +485,7 @@ class _MapPaneState extends State<_MapPane>
               ),
               child: Semantics(
                 label: label,
+                selected: selected ? true : null,
                 excludeSemantics: true,
                 child: child,
               ),
@@ -465,9 +498,10 @@ class _MapPaneState extends State<_MapPane>
 }
 
 class _StoneDot extends StatelessWidget {
-  const _StoneDot({required this.approximate});
+  const _StoneDot({required this.approximate, required this.highlighted});
 
   final bool approximate;
+  final bool highlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -480,9 +514,13 @@ class _StoneDot extends StatelessWidget {
           width: 2.5,
         ),
         shape: BoxShape.circle,
-        boxShadow: const [BoxShadow(color: Color(0x50102112), blurRadius: 4)],
+        boxShadow: [
+          const BoxShadow(color: Color(0x50102112), blurRadius: 4),
+          if (highlighted)
+            const BoxShadow(color: Color(0xff234832), spreadRadius: 3),
+        ],
       ),
-      child: const SizedBox.square(dimension: 16),
+      child: SizedBox.square(dimension: highlighted ? 23 : 16),
     );
   }
 }

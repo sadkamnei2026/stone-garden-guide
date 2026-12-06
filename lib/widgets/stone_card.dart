@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../audio/stone_audio.dart';
 import '../models/stone.dart';
@@ -11,11 +12,15 @@ class StoneCard extends StatefulWidget {
     required this.stone,
     this.onPrevious,
     this.onNext,
+    this.onShowOnMap,
+    this.shareUrl,
   });
 
   final Stone stone;
   final VoidCallback? onPrevious;
   final VoidCallback? onNext;
+  final VoidCallback? onShowOnMap;
+  final Uri? shareUrl;
 
   @override
   State<StoneCard> createState() => _StoneCardState();
@@ -28,6 +33,37 @@ class _StoneCardState extends State<StoneCard> {
   bool _busy = false;
   bool _closing = false;
   bool _audioError = false;
+  bool _linkCopied = false;
+  bool _sharing = false;
+
+  Future<void> _share(Uri url) async {
+    if (_sharing) return;
+    _sharing = true;
+    final link = url.toString();
+    try {
+      await Clipboard.setData(ClipboardData(text: link));
+      if (mounted && !_closing) setState(() => _linkCopied = true);
+    } catch (_) {
+      if (!mounted || _closing || ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Ссылка на экспонат'),
+          content: SelectionArea(child: Text(link)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(),
+              child: const Text('Готово'),
+            ),
+          ],
+        ),
+      );
+    } finally {
+      _sharing = false;
+    }
+  }
 
   void _toggleAudio() {
     final path = widget.stone.audio;
@@ -110,7 +146,7 @@ class _StoneCardState extends State<StoneCard> {
     final imagePath = stone.image;
     final previous = widget.onPrevious;
     final next = widget.onNext;
-    return PopScope<void>(
+    return PopScope<Stone>(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _closeAudio();
       },
@@ -178,6 +214,35 @@ class _StoneCardState extends State<StoneCard> {
                       ),
                       const SizedBox(height: 7),
                       Text(stone.description, style: theme.textTheme.bodyLarge),
+                      if (widget.onShowOnMap != null || widget.shareUrl != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Wrap(
+                            spacing: 4,
+                            children: [
+                              if (widget.onShowOnMap case final show?)
+                                TextButton.icon(
+                                  onPressed: _closing ? null : show,
+                                  icon: const Icon(Icons.place_outlined),
+                                  label: const Text('Показать на схеме'),
+                                ),
+                              if (widget.shareUrl case final url?)
+                                TextButton.icon(
+                                  onPressed: _closing
+                                      ? null
+                                      : () => _share(url),
+                                  icon: Icon(
+                                    _linkCopied ? Icons.check : Icons.ios_share,
+                                  ),
+                                  label: Text(
+                                    _linkCopied
+                                        ? 'Ссылка скопирована'
+                                        : 'Поделиться',
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                       const SizedBox(height: 12),
                       const Divider(),
                       if (stone.audio == null)
